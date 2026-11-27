@@ -1,0 +1,9 @@
+[project]
+name = "onboarding-link-telemetry-gateway"
+version = "1.0.0"
+description = "FastAPI onboarding link and telemetry gateway"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

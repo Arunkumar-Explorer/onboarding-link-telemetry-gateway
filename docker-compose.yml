@@ -1,0 +1,42 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8002:8002"
+    environment:
+      USE_IN_MEMORY_FALLBACK: "false"
+      DATABASE_URL: mysql+pymysql://gateway:gateway@mysql:3306/telemetry_gateway
+      MYSQL_URL: mysql+pymysql://gateway:gateway@mysql:3306/telemetry_gateway
+      REDIS_URL: redis://redis:6379/0
+      API_KEY: dtp_link_live_key_99
+      API_KEY_HASH_SECRET: ${API_KEY_HASH_SECRET:-replace-this-in-production}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8002}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: telemetry_gateway
+      MYSQL_USER: gateway
+      MYSQL_PASSWORD: gateway
+      MYSQL_ROOT_PASSWORD: local-root-password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ugateway", "-pgateway"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysql_data:
